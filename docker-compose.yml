@@ -1,0 +1,21 @@
+services:
+  legacy:
+    build: ./legacy
+    ports: ["5000:5000"]
+    volumes: ["legacy_data:/data"]
+  bridge:
+    build: ./bridge
+    ports: ["8000:8000"]
+    ipc: host
+    environment:
+      LEGACY_URL: http://legacy:5000
+      BRIDGE_DB: /data/bridge.db
+      INBOX_DIR: /data/inbox
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: qwen2.5:3b
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["bridge_data:/data"]
+    depends_on: [legacy]
+volumes:
+  legacy_data:
+  bridge_data:
